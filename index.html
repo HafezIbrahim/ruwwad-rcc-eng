@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Muallim - Python App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-slate-100 text-slate-900 p-8 min-h-screen">
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-xl">
+        <h1 class="text-3xl font-bold text-emerald-600 mb-4">تم إنشاء تطبيق Python! 🐍</h1>
+        
+        <div class="bg-blue-50 p-6 rounded-xl border border-blue-200 mb-6">
+            <h2 class="text-xl font-bold text-blue-800 mb-2">تعليمات التشغيل:</h2>
+            <ol class="list-decimal list-inside space-y-2 text-blue-900">
+                <li>انسخ الكود الموجود في الأسفل.</li>
+                <li>قم بإنشاء ملف جديد على جهازك باسم <code class="bg-white px-2 py-1 rounded font-mono text-sm">main.py</code>.</li>
+                <li>الصق الكود في الملف واحفظه.</li>
+                <li>شغل البرنامج باستخدام Python: <code class="bg-slate-800 text-green-400 px-2 py-1 rounded font-mono text-sm" dir="ltr">python main.py</code></li>
+            </ol>
+            <p class="mt-4 text-sm text-blue-700">
+                <strong>ملاحظة:</strong> تم استخدام مكتبة <code>tkinter</code> بدلاً من Pygame لضمان دعم اللغة العربية بشكل كامل وصحيح بدون أخطاء أو مكتبات خارجية معقدة.
+            </p>
+        </div>
+
+        <div class="relative">
+            <textarea id="code" class="w-full h-96 bg-slate-800 text-green-400 font-mono p-4 rounded-xl text-sm text-left dir-ltr" readonly>import tkinter as tk
+from tkinter import messagebox, ttk
+import json
+import random
+import os
+
+# ---------------------------------------------------------
+# CONFIGURATION & DATA
+# ---------------------------------------------------------
+
+APP_TITLE = "المعلم - Al-Muallim"
+SAVE_FILE = "al_muallim_progress.json"
+
+# Colors
+C_BG = "#f0f9ff"      # Light Blue Background
+C_PRIMARY = "#0ea5e9" # Sky Blue
+C_SECONDARY = "#22c55e" # Green
+C_ACCENT = "#fbbf24"  # Amber/Gold
+C_TEXT = "#0f172a"    # Slate 900
+C_WHITE = "#ffffff"
+C_ERROR = "#ef4444"
+
+# Fonts
+FONT_HEADER = ("Arial", 24, "bold")
+FONT_SUBHEADER = ("Arial", 16, "bold")
+FONT_BODY = ("Arial", 14)
+FONT_ARABIC = ("Arial", 18, "bold")  # Windows Arial supports Arabic well
+
+# Content Data
+VOCABULARY = [
+    # Animals
+    {"en": "Cat", "ar": "قطة", "cat": "Animals"},
+    {"en": "Dog", "ar": "كلب", "cat": "Animals"},
+    {"en": "Bird", "ar": "عصفور", "cat": "Animals"},
+    {"en": "Fish", "ar": "سمكة", "cat": "Animals"},
+    {"en": "Lion", "ar": "أسد", "cat": "Animals"},
+    {"en": "Tiger", "ar": "نمر", "cat": "Animals"},
+    {"en": "Horse", "ar": "حصان", "cat": "Animals"},
+    {"en": "Cow", "ar": "بقرة", "cat": "Animals"},
+    {"en": "Sheep", "ar": "خروف", "cat": "Animals"},
+    {"en": "Mouse", "ar": "فأر", "cat": "Animals"},
+    
+    # Colors
+    {"en": "Red", "ar": "أحمر", "cat": "Colors"},
+    {"en": "Blue", "ar": "أزرق", "cat": "Colors"},
+    {"en": "Green", "ar": "أخضر", "cat": "Colors"},
+    {"en": "Yellow", "ar": "أصفر", "cat": "Colors"},
+    {"en": "Black", "ar": "أسود", "cat": "Colors"},
+    {"en": "White", "ar": "أبيض", "cat": "Colors"},
+    {"en": "Orange", "ar": "برتقالي", "cat": "Colors"},
+    {"en": "Pink", "ar": "زهري", "cat": "Colors"},
+    {"en": "Brown", "ar": "بني", "cat": "Colors"},
+    {"en": "Purple", "ar": "بنفسجي", "cat": "Colors"},
+
+    # Food
+    {"en": "Apple", "ar": "تفاحة", "cat": "Food"},
+    {"en": "Banana", "ar": "موزة", "cat": "Food"},
+    {"en": "Bread", "ar": "خبز", "cat": "Food"},
+    {"en": "Water", "ar": "ماء", "cat": "Food"},
+    {"en": "Milk", "ar": "حليب", "cat": "Food"},
+    {"en": "Egg", "ar": "بيضة", "cat": "Food"},
+    {"en": "Meat", "ar": "لحم", "cat": "Food"},
+    {"en": "Rice", "ar": "أرز", "cat": "Food"},
+    {"en": "Sugar", "ar": "سكر", "cat": "Food"},
+    {"en": "Salt", "ar": "ملح", "cat": "Food"},
+
+    # Verbs
+    {"en": "Eat", "ar": "يأكل", "cat": "Verbs"},
+    {"en": "Drink", "ar": "يشرب", "cat": "Verbs"},
+    {"en": "Sleep", "ar": "ينام", "cat": "Verbs"},
+    {"en": "Walk", "ar": "يمشي", "cat": "Verbs"},
+    {"en": "Run", "ar": "يركض", "cat": "Verbs"},
+    {"en": "Read", "ar": "يقرأ", "cat": "Verbs"},
+    {"en": "Write", "ar": "يكتب", "cat": "Verbs"},
+    {"en": "Speak", "ar": "يتكلم", "cat": "Verbs"},
+    {"en": "Listen", "ar": "يستمع", "cat": "Verbs"},
+    {"en": "Play", "ar": "يلعب", "cat": "Verbs"},
+
+    # Home Objects
+    {"en": "Door", "ar": "باب", "cat": "Objects"},
+    {"en": "Window", "ar": "نافذة", "cat": "Objects"},
+    {"en": "Table", "ar": "طاولة", "cat": "Objects"},
+    {"en": "Chair", "ar": "كرسي", "cat": "Objects"},
+    {"en": "Bed", "ar": "سرير", "cat": "Objects"},
+    {"en": "Pen", "ar": "قلم", "cat": "Objects"},
+    {"en": "Book", "ar": "كتاب", "cat": "Objects"},
+    {"en": "Phone", "ar": "هاتف", "cat": "Objects"},
+    {"en": "Key", "ar": "مفتاح", "cat": "Objects"},
+    {"en": "Bag", "ar": "حقيبة", "cat": "Objects"},
+]
+
+PHRASES = [
+    {"en": "Hello", "ar": "مرحبا"},
+    {"en": "How are you?", "ar": "كيف حالك؟"},
+    {"en": "I am fine", "ar": "أنا بخير"},
+    {"en": "Good morning", "ar": "صباح الخير"},
+    {"en": "Good night", "ar": "تصبح على خير"},
+    {"en": "Thank you", "ar": "شكراً"},
+    {"en": "You are welcome", "ar": "عفواً"},
+    {"en": "Please", "ar": "من فضلك"},
+    {"en": "Yes", "ar": "نعم"},
+    {"en": "No", "ar": "لا"},
+    {"en": "Excuse me", "ar": "عذراً"},
+    {"en": "I am sorry", "ar": "أنا آسف"},
+    {"en": "What is your name?", "ar": "ما اسمك؟"},
+    {"en": "My name is...", "ar": "اسمي..."},
+    {"en": "I do not understand", "ar": "لا أفهم"},
+    {"en": "Help me", "ar": "ساعدني"},
+    {"en": "Where is...?", "ar": "أين...؟"},
+    {"en": "Good luck", "ar": "حظاً سعيداً"},
+    {"en": "Congratulations", "ar": "مبروك"},
+    {"en": "Goodbye", "ar": "مع السلامة"},
+]
+
+GRAMMAR = [
+    {"en": "I am", "ar": "أنا أكون (أنا)", "cat": "To Be"},
+    {"en": "You are", "ar": "أنت تكون", "cat": "To Be"},
+    {"en": "He is", "ar": "هو يكون", "cat": "To Be"},
+    {"en": "She is", "ar": "هي تكون", "cat": "To Be"},
+    {"en": "We are", "ar": "نحن نكون", "cat": "To Be"},
+    {"en": "They are", "ar": "هم يكونون", "cat": "To Be"},
+    {"en": "This is a book", "ar": "هذا كتاب", "cat": "Simple Sentences"},
+    {"en": "That is a pen", "ar": "ذلك قلم", "cat": "Simple Sentences"},
+    {"en": "I have a car", "ar": "أنا لدي سيارة", "cat": "Possession"},
+    {"en": "She has a cat", "ar": "هي لديها قطة", "cat": "Possession"},
+]
+
+# ---------------------------------------------------------
+# APPLICATION LOGIC
+# ---------------------------------------------------------
+
+class AlMuallimApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title(APP_TITLE)
+        self.root.geometry("900x700")
+        self.root.configure(bg=C_BG)
+        self.root.minsize(800, 600)
+        
+        # Progress State
+        self.progress = self.load_progress()
+        
+        # Styling
+        self.setup_styles()
+        
+        # Main Container
+        self.main_container = tk.Frame(root, bg=C_BG)
+        self.main_container.pack(fill="both", expand=True)
+        
+        # Header
+        self.header_frame = tk.Frame(self.main_container, bg=C_PRIMARY, height=80)
+        self.header_frame.pack(fill="x")
+        
+        self.xp_label = tk.Label(self.header_frame, text=f"XP: {self.progress['xp']}", font=FONT_BODY, bg=C_PRIMARY, fg=C_WHITE)
+        self.xp_label.pack(side="left", padx=20)
+        
+        self.level_label = tk.Label(self.header_frame, text=f"Level: {self.progress['level']}", font=FONT_BODY, bg=C_PRIMARY, fg=C_WHITE)
+        self.level_label.pack(side="left", padx=20)
+
+        self.stars_label = tk.Label(self.header_frame, text=f"⭐ {self.progress['stars']}", font=FONT_BODY, bg=C_PRIMARY, fg=C_WHITE)
+        self.stars_label.pack(side="right", padx=20)
+
+        # Content Area
+        self.content_frame = tk.Frame(self.main_container, bg=C_BG)
+        self.content_frame.pack(fill="both", expand=True, padx=20, pady=20)
+        
+        self.show_main_menu()
+
+    def setup_styles(self):
+        self.style = ttk.Style()
+        self.style.theme_use('clam')
+        
+        # Button Styles
+        self.style.configure("TButton", font=("Arial", 12), padding=10)
+        self.style.configure("Menu.TButton", font=("Arial", 14, "bold"), background=C_WHITE, foreground=C_PRIMARY)
+        self.style.map("Menu.TButton", background=[('active', C_BG)])
+        
+        self.style.configure("Option.TButton", font=("Arial", 14), background=C_WHITE)
+        self.style.map("Option.TButton", background=[('active', C_BG)])
+
+        self.style.configure("Action.TButton", font=("Arial", 12, "bold"), background=C_SECONDARY, foreground=C_WHITE)
+        self.style.map("Action.TButton", background=[('active', "#16a34a")])
+
+    def load_progress(self):
+        if os.path.exists(SAVE_FILE):
+            try:
+                with open(SAVE_FILE, 'r', encoding='utf-8') as f:
+                    return json.load(f)
+            except:
+                pass
+        return {"xp": 0, "level": 1, "stars": 0}
+
+    def save_progress(self):
+        with open(SAVE_FILE, 'w', encoding='utf-8') as f:
+            json.dump(self.progress, f)
+            
+    def update_stats(self, xp_gain=0, stars_gain=0):
+        self.progress["xp"] += xp_gain
+        self.progress["stars"] += stars_gain
+        
+        # Simple level calculation: 1 level every 500 XP
+        new_level = (self.progress["xp"] // 500) + 1
+        if new_level > self.progress["level"]:
+            messagebox.showinfo("مبروك!", f"🎉 تهانينا! لقد وصلت إلى المستوى {new_level}!")
+        self.progress["level"] = new_level
+        
+        self.save_progress()
+        
+        # Update UI
+        self.xp_label.config(text=f"XP: {self.progress['xp']}")
+        self.level_label.config(text=f"Level: {self.progress['level']}")
+        self.stars_label.config(text=f"⭐ {self.progress['stars']}")
+
+    def clear_content(self):
+        for widget in self.content_frame.winfo_children():
+            widget.destroy()
+
+    # -----------------------------------------------------
+    # SCREENS
+    # -----------------------------------------------------
+
+    def show_main_menu(self):
+        self.clear_content()
+        
+        title = tk.Label(self.content_frame, text="ماذا تريد أن تتعلم اليوم؟", font=FONT_HEADER, bg=C_BG, fg=C_TEXT)
+        title.pack(pady=(20, 40))
+        
+        grid_frame = tk.Frame(self.content_frame, bg=C_BG)
+        grid_frame.pack()
+
+        # Menu Items
+        buttons = [
+            ("دروس المفردات", lambda: self.show_category_select('vocab')),
+            ("دروس العبارات", lambda: self.start_lesson('phrases')),
+            ("دروس القواعد", lambda: self.start_lesson('grammar')),
+            ("اختبار شامل", self.start_quiz),
+            ("خروج", self.root.quit)
+        ]
+
+        for text, cmd in buttons:
+            btn = ttk.Button(grid_frame, text=text, command=cmd, style="Menu.TButton", width=30)
+            btn.pack(pady=10, ipady=5)
+
+    def show_category_select(self, type_):
+        self.clear_content()
+        
+        tk.Button(self.content_frame, text="← عودة", command=self.show_main_menu, bg=C_BG, borderwidth=0, fg=C_PRIMARY, font=("Arial", 12, "underline")).pack(anchor="w")
+        
+        title = tk.Label(self.content_frame, text="اختر الموضوع", font=FONT_HEADER, bg=C_BG, fg=C_TEXT)
+        title.pack(pady=20)
+
+        if type_ == 'vocab':
+            cats = sorted(list(set(item['cat'] for item in VOCABULARY)))
+            for cat in cats:
+                btn = ttk.Button(self.content_frame, text=cat, style="Menu.TButton", width=25,
+                               command=lambda c=cat: self.start_lesson('vocab', c))
+                btn.pack(pady=5)
+            
+            # All Vocab
+            ttk.Button(self.content_frame, text="كل المفردات", style="Menu.TButton", width=25,
+                      command=lambda: self.start_lesson('vocab', 'all')).pack(pady=15)
+
+    def start_lesson(self, type_, subcat=None):
+        items = []
+        if type_ == 'vocab':
+            items = VOCABULARY if subcat == 'all' else [i for i in VOCABULARY if i['cat'] == subcat]
+        elif type_ == 'phrases':
+            items = PHRASES
+        elif type_ == 'grammar':
+            items = GRAMMAR
+            
+        if not items:
+            return
+
+        # Shuffle items for variety
+        random.shuffle(items)
+        self.show_lesson_slide(items, 0)
+
+    def show_lesson_slide(self, items, index):
+        self.clear_content()
+        item = items[index]
+        
+        # Top bar
+        top_frame = tk.Frame(self.content_frame, bg=C_BG)
+        top_frame.pack(fill="x", pady=10)
+        tk.Button(top_frame, text="خروج", command=self.show_main_menu, bg=C_BG, borderwidth=0, fg="gray").pack(side="left")
+        tk.Label(top_frame, text=f"{index + 1} / {len(items)}", bg=C_BG).pack(side="right")
+
+        # Card
+        card = tk.Frame(self.content_frame, bg=C_WHITE, bd=2, relief="groove")
+        card.pack(fill="both", expand=True, padx=40, pady=20)
+        
+        # English Text
+        tk.Label(card, text=item['en'], font=("Arial", 32, "bold"), bg=C_WHITE, fg=C_PRIMARY).pack(expand=True)
+        
+        # Divider
+        ttk.Separator(card, orient="horizontal").pack(fill="x", padx=20)
+        
+        # Arabic Text
+        # Note: Tkinter renders Arabic correctly automatically
+        tk.Label(card, text=item['ar'], font=("Arial", 32, "bold"), bg=C_WHITE, fg=C_SECONDARY).pack(expand=True)
+
+        # Navigation Buttons
+        nav_frame = tk.Frame(self.content_frame, bg=C_BG)
+        nav_frame.pack(fill="x", pady=20)
+        
+        if index > 0:
+            ttk.Button(nav_frame, text="السابق", command=lambda: self.show_lesson_slide(items, index - 1)).pack(side="left", padx=20)
+        
+        if index < len(items) - 1:
+            ttk.Button(nav_frame, text="التالي", style="Action.TButton", command=lambda: self.show_lesson_slide(items, index + 1)).pack(side="right", padx=20)
+        else:
+            ttk.Button(nav_frame, text="إنهاء الدرس", style="Action.TButton", command=lambda: self.finish_lesson(len(items))).pack(side="right", padx=20)
+
+    def finish_lesson(self, count):
+        xp_earned = count * 2
+        self.update_stats(xp_gain=xp_earned, stars_gain=1)
+        
+        self.clear_content()
+        tk.Label(self.content_frame, text="🎉", font=("Arial", 64), bg=C_BG).pack(pady=20)
+        tk.Label(self.content_frame, text="درس مكتمل!", font=FONT_HEADER, bg=C_BG, fg=C_SECONDARY).pack()
+        tk.Label(self.content_frame, text=f"+{xp_earned} XP", font=FONT_SUBHEADER, bg=C_BG, fg=C_ACCENT).pack(pady=10)
+        
+        ttk.Button(self.content_frame, text="العودة للقائمة الرئيسية", style="Action.TButton", command=self.show_main_menu).pack(pady=30)
+
+    # -----------------------------------------------------
+    # QUIZ ENGINE
+    # -----------------------------------------------------
+    
+    def start_quiz(self):
+        # Combine all items
+        all_items = VOCABULARY + PHRASES + GRAMMAR
+        if len(all_items) < 10:
+            messagebox.showerror("خطأ", "لا يوجد محتوى كافٍ للاختبار")
+            return
+            
+        # Create 10 questions
+        questions = []
+        pool = random.sample(all_items, 10)
+        
+        for item in pool:
+            # 50% chance English -> Arabic, 50% Arabic -> English
+            if random.random() > 0.5:
+                q_text = item['en']
+                correct = item['ar']
+                others = [i['ar'] for i in all_items if i['ar'] != correct]
+            else:
+                q_text = item['ar']
+                correct = item['en']
+                others = [i['en'] for i in all_items if i['en'] != correct]
+            
+            options = random.sample(others, 3) + [correct]
+            random.shuffle(options)
+            
+            questions.append({
+                "q": q_text,
+                "correct": correct,
+                "options": options
+            })
+            
+        self.show_quiz_question(questions, 0, 0)
+
+    def show_quiz_question(self, questions, index, score):
+        self.clear_content()
+        q = questions[index]
+        
+        # Header
+        tk.Label(self.content_frame, text=f"سؤال {index + 1} من {len(questions)}", bg=C_BG).pack(pady=10)
+        
+        # Question
+        q_frame = tk.Frame(self.content_frame, bg=C_WHITE, padx=20, pady=20, relief="groove", bd=1)
+        q_frame.pack(fill="x", pady=20)
+        tk.Label(q_frame, text=q['q'], font=("Arial", 28, "bold"), bg=C_WHITE).pack()
+        
+        # Options
+        opts_frame = tk.Frame(self.content_frame, bg=C_BG)
+        opts_frame.pack(fill="both", expand=True)
+        
+        for opt in q['options']:
+            btn = tk.Button(opts_frame, text=opt, font=("Arial", 14), bg=C_WHITE, relief="raised", pady=10,
+                           command=lambda o=opt: self.check_answer(o, q, questions, index, score))
+            btn.pack(fill="x", pady=5)
+
+    def check_answer(self, selected, question, questions, index, score):
+        is_correct = (selected == question['correct'])
+        new_score = score + 1 if is_correct else score
+        
+        color = "#dcfce7" if is_correct else "#fee2e2" # Green-100 or Red-100
+        msg = "إجابة صحيحة!" if is_correct else f"خطأ! الإجابة هي: {question['correct']}"
+        
+        # Feedback Dialog
+        popup = tk.Toplevel(self.root)
+        popup.title("نتيجة")
+        popup.geometry("400x200")
+        popup.configure(bg=color)
+        
+        # Center popup
+        x = self.root.winfo_x() + (self.root.winfo_width() // 2) - 200
+        y = self.root.winfo_y() + (self.root.winfo_height() // 2) - 100
+        popup.geometry(f"+{x}+{y}")
+        
+        tk.Label(popup, text=msg, bg=color, font=("Arial", 14, "bold"), wraplength=350).pack(expand=True)
+        
+        def next_step():
+            popup.destroy()
+            if index < len(questions) - 1:
+                self.show_quiz_question(questions, index + 1, new_score)
+            else:
+                self.finish_quiz(new_score, len(questions))
+                
+        tk.Button(popup, text="متابعة", command=next_step, bg=C_WHITE, width=15).pack(pady=20)
+
+    def finish_quiz(self, score, total):
+        self.clear_content()
+        
+        percentage = (score / total) * 100
+        xp_gain = score * 10
+        
+        msg = "ممتاز!" if percentage >= 80 else "جيد!" if percentage >= 50 else "حاول مرة أخرى!"
+        color = C_SECONDARY if percentage >= 50 else C_ERROR
+        
+        self.update_stats(xp_gain=xp_gain)
+
+        tk.Label(self.content_frame, text=msg, font=FONT_HEADER, fg=color, bg=C_BG).pack(pady=30)
+        tk.Label(self.content_frame, text=f"النتيجة: {score} / {total}", font=("Arial", 36, "bold"), bg=C_BG).pack()
+        tk.Label(self.content_frame, text=f"+{xp_gain} XP", font=FONT_SUBHEADER, fg=C_ACCENT, bg=C_BG).pack(pady=10)
+        
+        ttk.Button(self.content_frame, text="عودة", style="Action.TButton", command=self.show_main_menu).pack(pady=30)
+
+
+# ---------------------------------------------------------
+# MAIN ENTRY POINT
+# ---------------------------------------------------------
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = AlMuallimApp(root)
+    root.mainloop()</textarea>
+        </div>
+
+        <div class="mt-6 text-center">
+            <button onclick="copyCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105 flex items-center gap-2 mx-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                نسخ الكود (Copy Code)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function copyCode() {
+            const code = document.getElementById("code");
+            code.select();
+            document.execCommand("copy");
+            alert("تم نسخ الكود بنجاح! \nCopied successfully!");
+        }
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
